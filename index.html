@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>番茄钟 - 极简高效专注计时器 | 免费领取大流量卡</title>
+    <meta name="description" content="极简风番茄钟工具，支持25分钟专注+5分钟休息，在线免费使用，高效学习工作必备。">
+    <meta name="keywords" content="番茄钟,专注计时器,在线番茄钟,学习工具,高效工作,免费流量卡">
+    <meta name="author" content="专注番茄钟">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            text-align: center;
+            max-width: 380px;
+            width: 100%;
+        }
+
+        .title {
+            font-size: 28px;
+            margin-bottom: 24px;
+            color: #222;
+        }
+
+        .mode-switch {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .mode-btn {
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: none;
+            background: #fff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .mode-btn.active {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .progress-ring {
+            position: relative;
+            width: 260px;
+            height: 260px;
+            margin: 0 auto 24px;
+        }
+
+        .time-display {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 48px;
+            font-weight: bold;
+            color: #222;
+        }
+
+        .status {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 16px;
+            border: none;
+            background: white;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+            min-width: 100px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .btn-start {
+            background: #4cd964;
+            color: white;
+        }
+
+        .btn-pause {
+            background: #ff9500;
+            color: white;
+        }
+
+        .btn-reset {
+            background: #007aff;
+            color: white;
+        }
+
+        .ad-banner {
+            margin-top: 40px;
+        }
+
+        .ad-link {
+            display: inline-block;
+            padding: 12px 24px;
+            background: #ff3b30;
+            color: white;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(255,59,48,0.2);
+            transition: 0.2s;
+        }
+
+        .ad-link:hover {
+            opacity: 0.9;
+            transform: scale(1.03);
+        }
+
+        @media (max-width: 400px) {
+            .time-display {
+                font-size: 40px;
+            }
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1 class="title">🍅 番茄钟</h1>
+
+        <div class="mode-switch">
+            <button class="mode-btn active" data-time="1500">工作 25min</button>
+            <button class="mode-btn" data-time="300">休息 5min</button>
+        </div>
+
+        <div class="progress-ring">
+            <div class="time-display" id="time">25:00</div>
+        </div>
+
+        <div class="status" id="status">工作中</div>
+
+        <div class="controls">
+            <button class="btn btn-start" id="start">开始</button>
+            <button class="btn btn-pause" id="pause">暂停</button>
+            <button class="btn btn-reset" id="reset">重置</button>
+        </div>
+    </div>
+
+    <!-- 你的广告：免费领取大流量卡 -->
+    <div class="ad-banner">
+        <a href="https://172.lot-ml.com/ProductEn/Index/04a04744e3c8d9a6" target="_blank" class="ad-link">
+            🎁 免费领取大流量卡
+        </a>
+    </div>
+
+    <script>
+        const timeDisplay = document.getElementById('time');
+        const statusText = document.getElementById('status');
+        const startBtn = document.getElementById('start');
+        const pauseBtn = document.getElementById('pause');
+        const resetBtn = document.getElementById('reset');
+        const modeBtns = document.querySelectorAll('.mode-btn');
+
+        let totalTime = 1500;
+        let currentTime = totalTime;
+        let timer = null;
+        let isRunning = false;
+
+        // 更新时间显示
+        function updateDisplay() {
+            const min = String(Math.floor(currentTime / 60)).padStart(2, '0');
+            const sec = String(currentTime % 60).padStart(2, '0');
+            timeDisplay.textContent = `${min}:${sec}`;
+        }
+
+        // 提示音
+        function playAlarm() {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.frequency.value = 800;
+            osc.start();
+            gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.8);
+            setTimeout(() => osc.stop(), 800);
+        }
+
+        // 倒计时核心
+        function startTimer() {
+            if (isRunning) return;
+            isRunning = true;
+            timer = setInterval(() => {
+                currentTime--;
+                updateDisplay();
+                if (currentTime <= 0) {
+                    clearInterval(timer);
+                    playAlarm();
+                    alert('时间到！完成一个番茄钟！');
+                    isRunning = false;
+                }
+            }, 1000);
+        }
+
+        // 暂停
+        function pauseTimer() {
+            clearInterval(timer);
+            isRunning = false;
+        }
+
+        // 重置
+        function resetTimer() {
+            clearInterval(timer);
+            isRunning = false;
+            currentTime = totalTime;
+            updateDisplay();
+        }
+
+        // 切换工作/休息
+        modeBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (isRunning) return;
+                modeBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                totalTime = parseInt(btn.dataset.time);
+                currentTime = totalTime;
+                statusText.textContent = btn.dataset.time == 1500 ? '工作中' : '休息中';
+                updateDisplay();
+            });
+        });
+
+        // 按钮事件
+        startBtn.addEventListener('click', startTimer);
+        pauseBtn.addEventListener('click', pauseTimer);
+        resetBtn.addEventListener('click', resetTimer);
+
+        updateDisplay();
+    </script>
+</body>
+</html>
+展开
