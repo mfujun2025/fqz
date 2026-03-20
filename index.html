@@ -214,8 +214,8 @@
             gain.connect(ctx.destination);
             osc.frequency.value = 800;
             osc.start();
-            gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.8);
-            setTimeout(() => osc.stop(), 800);
+            gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 5);
+            setTimeout(() => osc.stop(), 5000);
         }
 
         // 倒计时核心
